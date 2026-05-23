@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
-import axios from "axios";
+import { useState } from "react";
 import "./App.css";
 
 const icons = {
@@ -8,24 +7,17 @@ const icons = {
   archive: "M21 8v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8m18 0H3m18 0-2-5H5L3 8m7 4h4",
   bar: "M4 19V9m6 10V5m6 14v-7m4 7H2",
   bell: "M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-4.3 13a2 2 0 0 1-3.4 0",
-  block: "M18.4 5.6 5.6 18.4M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
   bot: "M12 8V4m-7 8a7 7 0 0 1 14 0v4a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-4Zm4 1h.01M15 13h.01M9 18v2m6-2v2",
   check: "m5 13 4 4L19 7",
-  chevron: "m9 18 6-6-6-6",
-  clock: "M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
   cloud: "M17.5 19H7a5 5 0 1 1 1.4-9.8A7 7 0 0 1 21 13a4 4 0 0 1-3.5 6Z",
   download: "M12 3v12m0 0 4-4m-4 4-4-4M4 21h16",
   eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
+  file: "M7 3h7l5 5v13H7V3Zm7 0v6h5M10 13h6M10 17h6",
   filter: "M3 5h18M6 12h12M10 19h4",
-  flame: "M12 22c4 0 7-2.7 7-6.7 0-2.6-1.4-4.8-3.5-6.5.1 2-1 3.1-2.3 3.7.6-3.3-.8-6.4-4.2-8.5.4 3.5-2 5.4-3.5 7.4A6.2 6.2 0 0 0 12 22Z",
   globe: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18",
-  heart: "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z",
   home: "M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9Z",
   key: "M21 2 11 12m0 0a5 5 0 1 1-2-2l2 2Zm0 0 3 3 2-2 2 2 3-3-3-3",
   laptop: "M4 5h16v11H4V5Zm-2 15h20",
-  lock: "M7 11h10v10H7V11Zm2 0V8a3 3 0 0 1 6 0v3",
-  network: "M12 5v6m0 0-5 4m5-4 5 4M5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm14 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM12 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
-  pause: "M8 5v14m8-14v14",
   play: "m8 5 11 7-11 7V5Z",
   radar: "M19.1 4.9A10 10 0 1 1 4.9 19.1M12 12l7-7m-7 7 3 8M12 12l-8-3",
   report: "M8 3h8l4 4v14H4V3h4Zm8 0v5h5M8 13h8M8 17h5",
@@ -33,50 +25,73 @@ const icons = {
   settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0-12v2m0 14v2m9-9h-2M5 12H3m15.4-6.4-1.4 1.4M7 17l-1.4 1.4m12.8 0L17 17M7 7 5.6 5.6",
   shield: "M12 3 20 6v5c0 5-3.4 9.4-8 10-4.6-.6-8-5-8-10V6l8-3Z",
   spark: "M13 2 3 14h8l-1 8 10-12h-8l1-8Z",
+  target: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-4a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0-3a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
   user: "M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",
-  x: "M18 6 6 18M6 6l12 12",
 };
 
-const categories = ["Normal Activity", "Malware", "Brute Force Attack", "Suspicious Login", "Unauthorized Access", "Phishing Activity"];
-const sourcePool = ["Endpoint EDR", "Identity", "Firewall", "Email Gateway", "CloudTrail", "DNS", "Process Monitor", "Network Sensor"];
-const actions = ["Isolate endpoint", "Block source IP", "Reset credentials", "Quarantine artifact", "Escalate incident", "Collect memory image"];
-
-const baseAlerts = [
-  { id: "ALT-9042", threat: "Ransomware Activity", type: "Malware", severity: "Critical", endpoint: "BLR-FIN-044", user: "anika.rao", ip: "43.252.176.8", source: "Endpoint EDR", score: 96, confidence: 98, status: "Contained", time: "09:41:06", action: "Endpoint isolated and file hash blocked" },
-  { id: "ALT-9038", threat: "Credential Abuse", type: "Brute Force Attack", severity: "High", endpoint: "DEL-ID-018", user: "raj.kumar", ip: "112.133.201.5", source: "Identity", score: 84, confidence: 91, status: "Investigating", time: "09:38:22", action: "MFA challenge enforced and sessions revoked" },
-  { id: "ALT-9031", threat: "Suspicious Login Attempt", type: "Suspicious Login", severity: "Medium", endpoint: "MUM-SALES-021", user: "priya.sen", ip: "103.1.1.45", source: "CloudTrail", score: 63, confidence: 78, status: "Open", time: "09:31:10", action: "Review impossible-travel evidence" },
-  { id: "ALT-9029", threat: "Unauthorized Admin Access", type: "Unauthorized Access", severity: "High", endpoint: "HYD-OPS-009", user: "svc-backup", ip: "20.42.161.124", source: "Firewall", score: 82, confidence: 88, status: "Blocked", time: "09:26:49", action: "Privileged account locked pending review" },
-  { id: "ALT-9021", threat: "Phishing Link Opened", type: "Phishing Activity", severity: "Medium", endpoint: "PNQ-HR-033", user: "meera.nair", ip: "18.139.22.45", source: "Email Gateway", score: 58, confidence: 81, status: "Open", time: "09:17:05", action: "Quarantine message and scan browser cache" },
-  { id: "ALT-9014", threat: "Living-off-the-land Script", type: "Malware", severity: "High", endpoint: "BLR-ENG-117", user: "dev.ops", ip: "52.193.18.2", source: "Process Monitor", score: 79, confidence: 85, status: "Investigating", time: "09:09:52", action: "Suspend PowerShell child process" },
+const alerts = [
+  { id: "AX-9042", threat: "Ransomware pre-stage", endpoint: "BLR-FIN-044", severity: "Critical", confidence: 98, action: "Isolate endpoint and preserve memory" },
+  { id: "AX-9018", threat: "Cloud key leaked", endpoint: "jenkins-build-01", severity: "High", confidence: 91, action: "Rotate key and quarantine pipeline" },
+  { id: "AX-8991", threat: "Honey token touched", endpoint: "backup-admin-token", severity: "High", confidence: 94, action: "Trace source and open deception case" },
+  { id: "AX-8874", threat: "OAuth scope drift", endpoint: "hr-identity-app", severity: "Medium", confidence: 76, action: "Reduce scopes and revoke stale grant" },
 ];
 
-const endpoints = [
-  { name: "BLR-FIN-044", os: "Windows 11", owner: "Finance", health: 92, status: "Isolated", agent: "Online", risk: "Critical", lastSeen: "24s ago" },
-  { name: "DEL-ID-018", os: "Windows Server", owner: "Identity", health: 78, status: "Degraded", agent: "Online", risk: "High", lastSeen: "48s ago" },
-  { name: "MUM-SALES-021", os: "macOS", owner: "Sales", health: 88, status: "Healthy", agent: "Online", risk: "Medium", lastSeen: "1m ago" },
-  { name: "HYD-OPS-009", os: "Ubuntu", owner: "Operations", health: 84, status: "Healthy", agent: "Online", risk: "High", lastSeen: "2m ago" },
-  { name: "PNQ-HR-033", os: "Windows 10", owner: "HR", health: 73, status: "At Risk", agent: "Delayed", risk: "Medium", lastSeen: "5m ago" },
-  { name: "BLR-ENG-117", os: "Ubuntu", owner: "Engineering", health: 81, status: "Degraded", agent: "Online", risk: "High", lastSeen: "6m ago" },
+const metrics = [
+  ["Autonomous Actions", "218", "+41 today", "spark"],
+  ["External Exposures", "17", "4 exploitable", "globe"],
+  ["Identity Drift", "23", "6 privileged", "key"],
+  ["Evidence Packs", "31", "audit ready", "file"],
 ];
 
-const iocs = [
-  { value: "43.252.176.8", type: "IP", sightings: 28, verdict: "Blocked" },
-  { value: "invoice-viewer.exe", type: "File", sightings: 12, verdict: "Quarantined" },
-  { value: "login-m365-secure.co", type: "Domain", sightings: 18, verdict: "Sinkholed" },
-  { value: "b58a10d0f9c7", type: "Hash", sightings: 7, verdict: "Malicious" },
+const attackSurface = [
+  { asset: "vpn-gateway-prod", type: "Public VPN", risk: 91, fix: "Geo-fence and rotate device certificates" },
+  { asset: "s3-invoice-archive", type: "Cloud storage", risk: 74, fix: "Remove public ACL drift" },
+  { asset: "jenkins-build-01", type: "CI runner", risk: 82, fix: "Patch plugin CVE chain" },
+  { asset: "hr-identity-app", type: "SaaS OAuth", risk: 67, fix: "Revoke broad OAuth scopes" },
 ];
 
-const timeline = [
-  ["09:02", "Phishing email delivered", "Email Gateway"],
-  ["09:06", "User opened link", "Browser telemetry"],
-  ["09:11", "Credential replay attempted", "Identity"],
-  ["09:26", "Admin access denied", "Firewall"],
-  ["09:41", "Endpoint isolated", "Response Engine"],
+const playbooks = [
+  { name: "Ransomware Rapid Containment", trigger: "Entropy spike + shadow copy delete", steps: 8, automation: 86 },
+  { name: "Cloud Key Leak Response", trigger: "Secret found in CI output", steps: 7, automation: 79 },
+  { name: "Impossible Travel Lockdown", trigger: "Admin login from impossible geography", steps: 5, automation: 72 },
+  { name: "Data Exfiltration Stop", trigger: "Outbound volume anomaly", steps: 6, automation: 68 },
 ];
 
-const trend = [18, 24, 21, 36, 42, 38, 55, 61, 58, 74, 68, 82];
-const riskTrend = [61, 59, 63, 67, 66, 72, 74, 76, 78, 75, 73, 71];
-const weekly = [42, 56, 38, 74, 62, 88, 67];
+const policies = [
+  { control: "Privileged MFA", coverage: 96, drift: "2 exceptions", action: "Auto-remediate" },
+  { control: "Managed device login", coverage: 88, drift: "14 stale devices", action: "Quarantine" },
+  { control: "Least-privilege tokens", coverage: 76, drift: "6 broad scopes", action: "Reduce scope" },
+  { control: "Break-glass sessions", coverage: 91, drift: "1 live session", action: "Require approval" },
+];
+
+const decoys = [
+  { name: "finance-payroll-share", type: "Honey share", hits: 11, confidence: "High" },
+  { name: "backup-admin-token", type: "Honey credential", hits: 3, confidence: "Critical" },
+  { name: "legacy-crm-host", type: "Decoy endpoint", hits: 7, confidence: "Medium" },
+  { name: "internal-pricing-db", type: "Honey database", hits: 2, confidence: "High" },
+];
+
+const mitre = [
+  ["Initial Access", "Phishing", 92],
+  ["Execution", "PowerShell", 86],
+  ["Credential Access", "Token replay", 78],
+  ["Lateral Movement", "Remote services", 69],
+  ["Exfiltration", "Cloud storage", 58],
+  ["Defense Evasion", "Obfuscated scripts", 73],
+];
+
+const evidence = [
+  { name: "Memory snapshot", status: "Sealed", hash: "b58a10d0f9c7" },
+  { name: "DNS sinkhole proof", status: "Ready", hash: "91c73aa45f20" },
+  { name: "IAM diff", status: "Draft", hash: "a80db441cc12" },
+  { name: "SOC 2 incident note", status: "Ready", hash: "7d2fa91bc001" },
+];
+
+const models = [
+  { name: "Endpoint Behavior Forest", precision: 94, drift: "Low", trained: "2 days ago" },
+  { name: "Login Isolation Model", precision: 88, drift: "Medium", trained: "6 hours ago" },
+  { name: "DNS Beacon Detector", precision: 86, drift: "Rising", trained: "9 hours ago" },
+];
 
 function Icon({ name, size = 20 }) {
   return (
@@ -86,565 +101,176 @@ function Icon({ name, size = 20 }) {
   );
 }
 
-function severityClass(value) {
-  return value.toLowerCase().replaceAll(" ", "-");
-}
-
-function LineChart({ values, color = "#E9699E", soft = "#FADADD" }) {
-  const max = Math.max(...values);
-  const min = Math.min(...values);
-  const points = values
-    .map((value, index) => {
-      const x = (index / (values.length - 1)) * 100;
-      const y = 88 - ((value - min) / (max - min || 1)) * 68;
-      return `${x},${y}`;
-    })
-    .join(" ");
-  return (
-    <svg className="line-chart" viewBox="0 0 100 100" preserveAspectRatio="none">
-      <defs>
-        <linearGradient id={`fill-${color.replace("#", "")}`} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor={soft} stopOpacity="0.72" />
-          <stop offset="100%" stopColor={soft} stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <polygon points={`0,100 ${points} 100,100`} fill={`url(#fill-${color.replace("#", "")})`} />
-      <polyline points={points} fill="none" stroke={color} strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
-}
-
-function Donut({ value, label, color = "#E9699E" }) {
-  const dash = `${value} ${100 - value}`;
-  return (
-    <div className="donut" style={{ "--value": dash, "--donut-color": color }}>
-      <svg viewBox="0 0 42 42">
-        <circle cx="21" cy="21" r="15.9" />
-        <circle cx="21" cy="21" r="15.9" pathLength="100" />
-      </svg>
-      <strong>{value}%</strong>
-      <span>{label}</span>
-    </div>
-  );
-}
-
-function BarChart({ values, labels }) {
-  const max = Math.max(...values);
-  return (
-    <div className="bar-chart">
-      {values.map((value, index) => (
-        <div key={`${labels[index]}-${value}`} className="bar-item">
-          <span style={{ height: `${(value / max) * 100}%` }} />
-          <small>{labels[index]}</small>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function PieChart({ segments }) {
-  const gradient = segments
-    .reduce((parts, segment) => {
-      const start = parts.total;
-      const total = start + segment.value;
-      return {
-        total,
-        stops: [...parts.stops, `${segment.color} ${start}% ${total}%`],
-      };
-    }, { total: 0, stops: [] })
-    .stops
-    .join(", ");
-  return (
-    <div className="pie-wrap">
-      <div className="pie" style={{ background: `conic-gradient(${gradient})` }} />
-      <div className="pie-legend">
-        {segments.map((segment) => (
-          <span key={segment.name}><i style={{ background: segment.color }} />{segment.name}</span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function MetricCard({ icon, label, value, detail, tone = "rose", trendValues = trend }) {
-  return (
-    <section className={`metric-card ${tone}`}>
-      <div className="metric-head">
-        <span><Icon name={icon} /></span>
-        <b>{detail}</b>
-      </div>
-      <strong>{value}</strong>
-      <p>{label}</p>
-      <LineChart values={trendValues} color={tone === "mint" ? "#44BFA3" : tone === "amber" ? "#E8A344" : "#E9699E"} />
-    </section>
-  );
-}
-
 function PageTitle({ eyebrow, title, children }) {
   return (
     <div className="page-title">
-      <div>
-        <span>{eyebrow}</span>
-        <h1>{title}</h1>
-      </div>
+      <div><span>{eyebrow}</span><h1>{title}</h1></div>
       {children}
     </div>
   );
 }
 
-function AlertTable({ alerts, compact = false }) {
+function LineChart({ values = [18, 24, 21, 36, 42, 38, 55, 61], color = "#16A6A3", soft = "#D9F7EF" }) {
+  const max = Math.max(...values);
+  const min = Math.min(...values);
+  const points = values.map((value, index) => `${(index / (values.length - 1)) * 100},${88 - ((value - min) / (max - min || 1)) * 68}`).join(" ");
   return (
-    <div className="table-shell">
-      <table>
-        <thead>
-          <tr>
-            <th>Alert</th>
-            <th>Endpoint</th>
-            <th>Severity</th>
-            <th>ML Confidence</th>
-            <th>Status</th>
-            {!compact && <th>Recommended Action</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {alerts.map((alert) => (
-            <tr key={alert.id}>
-              <td>
-                <strong>{alert.threat}</strong>
-                <small>{alert.id} - {alert.source} - {alert.time}</small>
-              </td>
-              <td>
-                <strong>{alert.endpoint}</strong>
-                <small>{alert.user} - {alert.ip}</small>
-              </td>
-              <td><span className={`severity ${severityClass(alert.severity)}`}>{alert.severity}</span></td>
-              <td>
-                <div className="confidence"><span style={{ width: `${alert.confidence}%` }} /></div>
-                <small>{alert.confidence}% Random Forest / Isolation Forest</small>
-              </td>
-              <td><span className="status">{alert.status}</span></td>
-              {!compact && <td>{alert.action}</td>}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <svg className="line-chart" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <polygon points={`0,100 ${points} 100,100`} fill={soft} opacity="0.6" />
+      <polyline points={points} fill="none" stroke={color} strokeWidth="3.8" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+function Donut({ value, label, color = "#16A6A3" }) {
+  return (
+    <div className="donut" style={{ "--value": `${value} ${100 - value}`, "--donut-color": color }}>
+      <svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9" /><circle cx="21" cy="21" r="15.9" pathLength="100" /></svg>
+      <strong>{value}%</strong><span>{label}</span>
     </div>
   );
 }
 
-function Overview({ alerts, stats, onExport }) {
-  const recent = alerts.slice(0, 5);
+function Overview() {
   return (
     <>
-      <PageTitle eyebrow="AuroraXDR Command Center" title="Executive Security Overview">
-        <button className="primary-action" type="button" onClick={onExport}><Icon name="download" />Export CSV</button>
+      <PageTitle eyebrow="AuroraXDR Command Center" title="Autonomous Security Operations">
+        <button className="primary-action" type="button"><Icon name="download" />Export Brief</button>
       </PageTitle>
       <section className="metric-grid">
-        <MetricCard icon="alert" label="Total Threats" value={stats.totalThreats} detail="+18 today" />
-        <MetricCard icon="laptop" label="Active Endpoints" value={stats.activeEndpoints} detail="98.4% online" tone="mint" trendValues={weekly} />
-        <MetricCard icon="flame" label="Critical Alerts" value={stats.criticalAlerts} detail="P1 queue" tone="amber" trendValues={[12, 9, 11, 14, 16, 15, 13]} />
-        <MetricCard icon="shield" label="Threats Blocked" value={stats.blockedThreats} detail="auto response" trendValues={[34, 41, 48, 52, 61, 66, 72]} />
-        <MetricCard icon="spark" label="Risk Score" value={`${stats.riskScore}/100`} detail="-4.2%" tone="amber" trendValues={riskTrend} />
-        <MetricCard icon="heart" label="Endpoint Health" value={`${stats.endpointHealth}%`} detail="stable" tone="mint" trendValues={[78, 82, 81, 85, 86, 88, 87]} />
-        <MetricCard icon="radar" label="Security Posture" value={`${stats.posture}%`} detail="managed" />
-        <MetricCard icon="bot" label="AI Recommendations" value="14" detail="7 automated" tone="mint" />
+        {metrics.map(([label, value, detail, icon]) => <MetricCard key={label} label={label} value={value} detail={detail} icon={icon} />)}
       </section>
       <section className="overview-grid">
-        <article className="panel wide-panel">
-          <div className="panel-header">
-            <div><span>Real-time trend</span><h2>Threat Trend Line Chart</h2></div>
-            <button type="button"><Icon name="filter" /> Last 12h</button>
-          </div>
-          <LineChart values={trend} />
-        </article>
-        <article className="panel">
-          <div className="panel-header">
-            <div><span>Categories</span><h2>Threat Category Pie Chart</h2></div>
-          </div>
-          <PieChart segments={[
-            { name: "Malware", value: 32, color: "#E9699E" },
-            { name: "Identity", value: 24, color: "#A98FEA" },
-            { name: "Network", value: 18, color: "#44BFA3" },
-            { name: "Phishing", value: 16, color: "#E8A344" },
-            { name: "Normal", value: 10, color: "#B8C2CC" },
-          ]} />
-        </article>
-        <article className="panel">
-          <div className="panel-header">
-            <div><span>Distribution</span><h2>Severity Distribution</h2></div>
-          </div>
-          <BarChart values={[12, 24, 39, 18]} labels={["Critical", "High", "Medium", "Low"]} />
-        </article>
-        <article className="panel">
-          <div className="panel-header">
-            <div><span>Health</span><h2>Endpoint Health Doughnut</h2></div>
-          </div>
-          <div className="donut-row">
-            <Donut value={87} label="Healthy" color="#44BFA3" />
-            <Donut value={13} label="At risk" color="#E9699E" />
-          </div>
-        </article>
-      </section>
-      <section className="panel">
-        <div className="panel-header">
-          <div><span>Recent activity</span><h2>Live Threat Feed</h2></div>
-          <span className="live-pill">Live SocketIO Simulation</span>
-        </div>
-        <AlertTable alerts={recent} />
+        <article className="panel wide-panel"><div className="panel-header"><div><span>Aurora automation</span><h2>Response Automation Trend</h2></div></div><LineChart /></article>
+        <article className="panel"><div className="panel-header"><div><span>New capability</span><h2>What differs from Security Copilot</h2></div></div><div className="difference-list">{["Attack surface prioritization", "SOAR playbook studio", "Zero Trust policy drift", "Deception traps", "Compliance evidence vault", "ML model operations"].map((item) => <span key={item}><Icon name="check" />{item}</span>)}</div></article>
+        <article className="panel"><div className="panel-header"><div><span>Live incidents</span><h2>Aurora Alert Queue</h2></div></div><AlertTable /></article>
       </section>
     </>
   );
 }
 
-function ThreatMonitoring({ alerts, livePaused, setLivePaused }) {
+function MetricCard({ icon, label, value, detail }) {
+  return (
+    <section className="metric-card mint">
+      <div className="metric-head"><span><Icon name={icon} /></span><b>{detail}</b></div>
+      <strong>{value}</strong><p>{label}</p><LineChart values={[12, 18, 25, 31, 44, 52, 61]} />
+    </section>
+  );
+}
+
+function AlertTable() {
+  return (
+    <div className="table-shell">
+      <table><thead><tr><th>Signal</th><th>Asset</th><th>Severity</th><th>Confidence</th><th>Action</th></tr></thead>
+        <tbody>{alerts.map((alert) => (
+          <tr key={alert.id}><td><strong>{alert.threat}</strong><small>{alert.id}</small></td><td>{alert.endpoint}</td><td><span className={`severity ${alert.severity.toLowerCase()}`}>{alert.severity}</span></td><td><div className="confidence"><span style={{ width: `${alert.confidence}%` }} /></div><small>{alert.confidence}%</small></td><td>{alert.action}</td></tr>
+        ))}</tbody></table>
+    </div>
+  );
+}
+
+function AttackSurface() {
   return (
     <>
-      <PageTitle eyebrow="Live Detection" title="Real-Time Threat Monitoring">
-        <button className="primary-action" type="button" onClick={() => setLivePaused((value) => !value)}>
-          <Icon name={livePaused ? "play" : "pause"} />{livePaused ? "Resume stream" : "Pause stream"}
-        </button>
-      </PageTitle>
-      <section className="monitor-grid">
-        <article className="panel timeline-panel">
-          <div className="panel-header"><div><span>Attack chain</span><h2>Attack Timeline Visualization</h2></div></div>
-          <div className="timeline">
-            {timeline.map(([time, event, source]) => (
-              <div key={time}>
-                <b>{time}</b>
-                <span />
-                <p><strong>{event}</strong><small>{source}</small></p>
-              </div>
-            ))}
-          </div>
-        </article>
-        <article className="panel">
-          <div className="panel-header"><div><span>Source analysis</span><h2>Threat Source Analysis</h2></div></div>
-          <div className="source-bars">
-            {sourcePool.slice(0, 6).map((source, index) => (
-              <div key={source}><span>{source}</span><b style={{ width: `${88 - index * 9}%` }} /></div>
-            ))}
-          </div>
-        </article>
-      </section>
-      <section className="panel">
-        <div className="panel-header"><div><span>ML classification</span><h2>Threat Classification Engine</h2></div></div>
-        <AlertTable alerts={alerts} />
+      <PageTitle eyebrow="New AuroraXDR Feature" title="Attack Surface Management" />
+      <section className="surface-grid">
+        <article className="panel exposure-map"><div className="panel-header"><div><span>Internet exposure</span><h2>Exploitability Map</h2></div></div>{attackSurface.map((item, index) => <div key={item.asset} className={`exposure-node exposure-node-${index + 1}`}><strong>{item.risk}</strong><span>{item.asset}</span></div>)}</article>
+        <article className="panel"><div className="panel-header"><div><span>Remediation</span><h2>Risk-Based Fix Queue</h2></div></div><div className="surface-list">{attackSurface.map((item) => <div key={item.asset}><b>{item.asset}</b><span>{item.type}</span><p>{item.fix}</p></div>)}</div></article>
       </section>
     </>
   );
 }
 
-function Endpoints() {
+function Playbooks() {
   return (
     <>
-      <PageTitle eyebrow="Asset Protection" title="Endpoint Inventory Management" />
-      <section className="endpoint-grid">
-        {endpoints.map((endpoint) => (
-          <article key={endpoint.name} className="endpoint-card">
-            <div>
-              <span className={`device-status ${severityClass(endpoint.risk)}`}><Icon name="laptop" /></span>
-              <button type="button" title="Isolate endpoint"><Icon name="lock" /></button>
-            </div>
-            <h2>{endpoint.name}</h2>
-            <p>{endpoint.owner} - {endpoint.os}</p>
-            <div className="health-meter"><span style={{ width: `${endpoint.health}%` }} /></div>
-            <dl>
-              <div><dt>Status</dt><dd>{endpoint.status}</dd></div>
-              <div><dt>Agent</dt><dd>{endpoint.agent}</dd></div>
-              <div><dt>Last seen</dt><dd>{endpoint.lastSeen}</dd></div>
-              <div><dt>Risk</dt><dd>{endpoint.risk}</dd></div>
-            </dl>
-          </article>
-        ))}
-      </section>
+      <PageTitle eyebrow="New AuroraXDR Feature" title="SOAR Playbook Studio" />
+      <section className="playbook-grid">{playbooks.map((playbook) => <article key={playbook.name} className="playbook-card"><span>{playbook.automation}% automated</span><h2>{playbook.name}</h2><p>{playbook.trigger}</p><div className="confidence"><span style={{ width: `${playbook.automation}%` }} /></div><small>{playbook.steps} response steps</small><button type="button"><Icon name="play" />Simulate</button></article>)}</section>
     </>
   );
 }
 
-function Hunting({ alerts, query, setQuery }) {
-  const filtered = alerts.filter((alert) => JSON.stringify(alert).toLowerCase().includes(query.toLowerCase()));
+function TrustCenter() {
   return (
     <>
-      <PageTitle eyebrow="Investigation" title="Threat Hunting Workspace">
-        <label className="global-search hunt-search"><Icon name="search" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search logs, IOCs, users, endpoints..." /></label>
-      </PageTitle>
-      <section className="hunt-layout">
-        <article className="panel query-panel">
-          <div className="panel-header"><div><span>Query builder</span><h2>Search and Filter Across Events</h2></div></div>
-          <div className="query-box">
-            <code>event.category in ({categories.slice(1).join(", ")}) and confidence &gt; 70</code>
-            <button type="button"><Icon name="play" />Run Hunt</button>
-          </div>
-          <div className="chips">{["failed_logins > 5", "rare_process", "new_admin", "blocked_ip", "malware_hash"].map((chip) => <span key={chip}>{chip}</span>)}</div>
-        </article>
-        <article className="panel ioc-panel">
-          <div className="panel-header"><div><span>IOC tracking</span><h2>Indicators of Compromise</h2></div></div>
-          {iocs.map((ioc) => (
-            <div key={ioc.value} className="ioc-row">
-              <Icon name={ioc.type === "IP" ? "globe" : "archive"} />
-              <div><strong>{ioc.value}</strong><small>{ioc.type} - {ioc.sightings} sightings</small></div>
-              <span>{ioc.verdict}</span>
-            </div>
-          ))}
-        </article>
-      </section>
-      <section className="panel">
-        <div className="panel-header"><div><span>Explorer</span><h2>Security Event Explorer</h2></div></div>
-        <AlertTable alerts={filtered.length ? filtered : alerts} />
-      </section>
+      <PageTitle eyebrow="New AuroraXDR Feature" title="Zero Trust Policy Drift" />
+      <section className="trust-grid">{policies.map((policy) => <article key={policy.control} className="trust-card"><Donut value={policy.coverage} label="Coverage" /><div><h2>{policy.control}</h2><p>{policy.drift}</p><span>{policy.action}</span></div></article>)}</section>
     </>
   );
 }
 
-function Alerts({ alerts }) {
+function Deception() {
   return (
     <>
-      <PageTitle eyebrow="Triage" title="Alert Management Center" />
-      <section className="response-grid">
-        {alerts.slice(0, 4).map((alert) => (
-          <article key={alert.id} className="response-card">
-            <span className={`severity ${severityClass(alert.severity)}`}>{alert.severity}</span>
-            <h2>{alert.threat}</h2>
-            <p>{alert.endpoint} - {alert.user}</p>
-            <div className="response-actions">
-              {actions.slice(0, 3).map((action) => <button key={action} type="button"><Icon name="check" />{action}</button>)}
-            </div>
-          </article>
-        ))}
-      </section>
-      <section className="panel">
-        <div className="panel-header"><div><span>Automation</span><h2>Automated Response Simulator</h2></div></div>
-        <div className="automation-flow">
-          {["Generate alert", "Mark endpoint compromised", "Simulate endpoint isolation", "Simulate IP blocking", "Record incident", "Recommend mitigation"].map((step) => (
-            <div key={step}><Icon name="check" /><span>{step}</span></div>
-          ))}
-        </div>
-      </section>
+      <PageTitle eyebrow="New AuroraXDR Feature" title="Deception & Honeypot Defense" />
+      <section className="deception-grid">{decoys.map((decoy) => <article key={decoy.name} className="deception-card"><Icon name="target" /><div><h2>{decoy.name}</h2><p>{decoy.type}</p></div><strong>{decoy.hits}</strong><span>{decoy.confidence} confidence</span></article>)}</section>
     </>
   );
 }
 
-function Analytics() {
+function Intel() {
   return (
     <>
-      <PageTitle eyebrow="Security Analytics" title="Historical Threat Reports" />
-      <section className="analytics-grid">
-        <article className="panel wide-panel">
-          <div className="panel-header"><div><span>Weekly</span><h2>Weekly Threat Statistics</h2></div></div>
-          <BarChart values={weekly} labels={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]} />
-        </article>
-        <article className="panel">
-          <div className="panel-header"><div><span>Risk</span><h2>Risk Score Trend Graph</h2></div></div>
-          <LineChart values={riskTrend} color="#A98FEA" soft="#E8DDFB" />
-        </article>
-        <article className="panel">
-          <div className="panel-header"><div><span>Malware</span><h2>Malware Detection Dashboard</h2></div></div>
-          <Donut value={94} label="Blocked before execution" color="#E9699E" />
-        </article>
-      </section>
+      <PageTitle eyebrow="New AuroraXDR Feature" title="MITRE ATT&CK + Threat Intel" />
+      <section className="intel-grid"><article className="panel wide-panel"><div className="panel-header"><div><span>Technique heat</span><h2>Adversary Behavior Heatmap</h2></div></div><div className="mitre-grid">{mitre.map(([tactic, technique, heat]) => <div key={technique} style={{ "--score": heat / 10 }}><strong>{tactic}</strong><span>{technique}</span><b>{heat}</b></div>)}</div></article></section>
     </>
   );
 }
 
-function Investigations({ alerts }) {
+function Evidence() {
   return (
     <>
-      <PageTitle eyebrow="Case Workbench" title="Threat Investigation Panel" />
-      <section className="investigation-layout">
-        <article className="panel case-panel">
-          <div className="panel-header"><div><span>Incident</span><h2>INC-2026-0518 Ransomware Prevention</h2></div><span className="severity critical">Critical</span></div>
-          <p>AI analysis correlates endpoint encryption attempts, suspicious PowerShell execution, and outbound C2 lookup from BLR-FIN-044. Automated containment completed in 38 seconds.</p>
-          <div className="recommendations">
-            {["Preserve disk and memory evidence", "Rotate credentials for affected user", "Search for matching hash across all endpoints", "Review email delivery blast radius"].map((item) => <div key={item}><Icon name="bot" />{item}</div>)}
-          </div>
-        </article>
-        <article className="panel">
-          <div className="panel-header"><div><span>Repeated patterns</span><h2>User Activity Monitoring</h2></div></div>
-          {alerts.map((alert) => (
-            <div className="activity-row" key={alert.id}>
-              <Icon name="user" />
-              <div><strong>{alert.user}</strong><small>{alert.threat} on {alert.endpoint}</small></div>
-              <span>{alert.time}</span>
-            </div>
-          ))}
-        </article>
-      </section>
+      <PageTitle eyebrow="New AuroraXDR Feature" title="Evidence Vault & Audit Packs" />
+      <section className="report-list">{evidence.map((item) => <article key={item.hash}><Icon name="file" /><div><h2>{item.name}</h2><p>{item.hash}</p></div><span className="status">{item.status}</span></article>)}</section>
     </>
   );
 }
 
-function Reports({ onExport }) {
+function ModelOps() {
   return (
     <>
-      <PageTitle eyebrow="Governance" title="Security Audit Logs & Reports">
-        <button className="primary-action" type="button" onClick={onExport}><Icon name="download" />Export PDF/CSV</button>
-      </PageTitle>
-      <section className="report-list">
-        {["Executive risk summary", "Blocked threat registry", "Suspicious login report", "Failed login monitoring", "Network activity analysis", "Endpoint isolation history"].map((report, index) => (
-          <article key={report}>
-            <Icon name={index % 2 ? "report" : "archive"} />
-            <div><h2>{report}</h2><p>Generated from endpoint telemetry, ML detections, response simulations, and audit trails.</p></div>
-            <button type="button"><Icon name="download" /></button>
-          </article>
-        ))}
-      </section>
+      <PageTitle eyebrow="New AuroraXDR Feature" title="ML Model Operations" />
+      <section className="model-grid">{models.map((model) => <article key={model.name} className="model-card"><div><Icon name="bot" /><span>{model.drift} drift</span></div><h2>{model.name}</h2><LineChart values={[42, 58, 65, model.precision - 8, model.precision - 2, model.precision]} /><p>{model.precision}% precision - trained {model.trained}</p></article>)}</section>
     </>
   );
-}
-
-function Settings() {
-  return (
-    <>
-      <PageTitle eyebrow="Platform" title="Settings" />
-      <section className="settings-grid">
-        {["SocketIO live alerts", "Isolation simulation", "IP blocking simulator", "Random Forest model", "Isolation Forest anomaly model", "SQLite development storage"].map((setting) => (
-          <label key={setting} className="setting-row">
-            <span>{setting}</span>
-            <input type="checkbox" defaultChecked />
-          </label>
-        ))}
-      </section>
-    </>
-  );
-}
-
-function enrichAlert(alert, index) {
-  const fallback = baseAlerts[index % baseAlerts.length];
-  const severity = alert.severity ?? fallback.severity;
-  return {
-    ...fallback,
-    ...alert,
-    id: alert.id ?? `ALT-${9042 - index}`,
-    type: alert.type ?? categories[(index + 1) % categories.length],
-    endpoint: alert.endpoint ?? fallback.endpoint,
-    user: alert.user ?? fallback.user,
-    ip: alert.ip ?? fallback.ip,
-    source: alert.source ?? fallback.source,
-    score: alert.score ?? fallback.score,
-    confidence: alert.confidence ?? fallback.confidence,
-    status: alert.status ?? fallback.status,
-    time: alert.time ?? new Date().toLocaleTimeString("en-IN", { hour12: false }),
-    action: alert.action ?? fallback.action,
-    severity,
-  };
 }
 
 export default function App() {
   const [activePage, setActivePage] = useState("overview");
-  const [alerts, setAlerts] = useState(baseAlerts);
-  const [query, setQuery] = useState("");
-  const [toast, setToast] = useState("Live monitoring connected");
-  const [livePaused, setLivePaused] = useState(false);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await axios.get("http://127.0.0.1:8000/alerts");
-        setAlerts(response.data.map((alert, index) => enrichAlert(alert, index)));
-      } catch {
-        setToast("Simulation mode active");
-      }
-    };
-    fetchData();
-  }, []);
-
-  useEffect(() => {
-    if (livePaused) return undefined;
-    const timer = window.setInterval(() => {
-      const sample = baseAlerts[Math.floor(Math.random() * baseAlerts.length)];
-      const newAlert = enrichAlert({
-        ...sample,
-        id: `ALT-${Math.floor(8000 + Math.random() * 999)}`,
-        score: Math.floor(52 + Math.random() * 45),
-        confidence: Math.floor(71 + Math.random() * 27),
-        time: new Date().toLocaleTimeString("en-IN", { hour12: false }),
-        status: Math.random() > 0.5 ? "Open" : "Investigating",
-      }, 0);
-      setAlerts((current) => [newAlert, ...current].slice(0, 12));
-      setToast(`${newAlert.severity} ${newAlert.threat} on ${newAlert.endpoint}`);
-    }, 6500);
-    return () => window.clearInterval(timer);
-  }, [livePaused]);
-
-  const stats = useMemo(() => {
-    const criticalAlerts = alerts.filter((alert) => alert.severity === "Critical").length;
-    return {
-      totalThreats: alerts.length + 128,
-      activeEndpoints: endpoints.length * 214,
-      criticalAlerts,
-      blockedThreats: 436,
-      riskScore: Math.max(28, 74 - criticalAlerts * 2),
-      endpointHealth: Math.round(endpoints.reduce((sum, endpoint) => sum + endpoint.health, 0) / endpoints.length),
-      posture: 91,
-    };
-  }, [alerts]);
-
-  const exportReport = () => {
-    const rows = [["id", "threat", "severity", "endpoint", "user", "score", "confidence", "status"], ...alerts.map((alert) => [alert.id, alert.threat, alert.severity, alert.endpoint, alert.user, alert.score, alert.confidence, alert.status])];
-    const csv = rows.map((row) => row.join(",")).join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "auroraxdr-threat-report.csv";
-    link.click();
-    URL.revokeObjectURL(url);
-    setToast("Report export prepared");
-  };
-
   const navItems = [
-    ["overview", "Overview", "home"],
-    ["monitoring", "Threat Monitoring", "activity"],
-    ["endpoints", "Endpoints", "laptop"],
-    ["hunting", "Threat Hunting", "search"],
-    ["alerts", "Alerts", "bell"],
-    ["analytics", "Analytics", "bar"],
-    ["investigations", "Investigations", "eye"],
-    ["reports", "Reports", "report"],
-    ["settings", "Settings", "settings"],
+    ["overview", "Pulse", "home"],
+    ["surface", "Attack Surface", "globe"],
+    ["playbooks", "SOAR Studio", "play"],
+    ["trust", "Zero Trust", "key"],
+    ["deception", "Deception", "target"],
+    ["intel", "MITRE Intel", "radar"],
+    ["evidence", "Evidence Vault", "file"],
+    ["modelops", "Model Ops", "bot"],
   ];
-
-  const filteredAlerts = query ? alerts.filter((alert) => JSON.stringify(alert).toLowerCase().includes(query.toLowerCase())) : alerts;
+  const activeLabel = navItems.find(([id]) => id === activePage)?.[1] ?? "Pulse";
 
   return (
-    <div className="app-shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <span><Icon name="shield" /></span>
-          <div><strong>AuroraXDR</strong><small>AI Endpoint Response</small></div>
-        </div>
-        <nav aria-label="Primary navigation">
-          {navItems.map(([id, label, icon]) => (
-            <button key={id} type="button" className={activePage === id ? "active" : ""} onClick={() => setActivePage(id)}>
-              <Icon name={icon} />
-              <span>{label}</span>
-            </button>
-          ))}
-        </nav>
-        <div className="sidebar-foot">
-          <Icon name="cloud" />
-          <div><strong>SocketIO Ready</strong><small>Flask API upgrade path</small></div>
-        </div>
-      </aside>
+    <div className="app-shell aurora-restored">
+      <header className="sidebar">
+        <div className="brand"><span><Icon name="shield" /></span><div><strong>AuroraXDR</strong><small>Autonomous detection mesh</small></div></div>
+        <nav aria-label="Primary navigation">{navItems.map(([id, label, icon]) => <button key={id} type="button" className={activePage === id ? "active" : ""} onClick={() => setActivePage(id)}><Icon name={icon} /><span>{label}</span></button>)}</nav>
+        <div className="sidebar-foot"><Icon name="cloud" /><div><strong>Mesh Online</strong><small>New feature build</small></div></div>
+      </header>
       <main>
-        <header className="topbar">
-          <label className="global-search"><Icon name="search" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search alerts, endpoints, users, IOCs..." /></label>
-          <div className="topbar-actions">
-            <span className="live-pill"><i />Real-time</span>
-            <button type="button" title="Notifications"><Icon name="bell" /></button>
-            <button type="button" title="Analyst profile" className="avatar">SA</button>
-          </div>
-        </header>
-        {toast && <div className="toast" role="status"><Icon name="spark" />{toast}<button type="button" onClick={() => setToast("")}><Icon name="x" /></button></div>}
-        {activePage === "overview" && <Overview alerts={filteredAlerts} stats={stats} onExport={exportReport} />}
-        {activePage === "monitoring" && <ThreatMonitoring alerts={filteredAlerts} livePaused={livePaused} setLivePaused={setLivePaused} />}
-        {activePage === "endpoints" && <Endpoints />}
-        {activePage === "hunting" && <Hunting alerts={alerts} query={query} setQuery={setQuery} />}
-        {activePage === "alerts" && <Alerts alerts={filteredAlerts} />}
-        {activePage === "analytics" && <Analytics />}
-        {activePage === "investigations" && <Investigations alerts={filteredAlerts} />}
-        {activePage === "reports" && <Reports alerts={filteredAlerts} onExport={exportReport} />}
-        {activePage === "settings" && <Settings />}
+        <header className="topbar"><label className="global-search"><Icon name="search" /><input placeholder="Search exposures, playbooks, policies, evidence..." /></label><div className="topbar-actions"><span className="live-pill"><i />Aurora mode</span><button type="button"><Icon name="bell" /></button><button type="button" className="avatar">AX</button></div></header>
+        <section className="aurora-command">
+          <div className="aurora-copy"><span>Different from Security Copilot</span><h1>{activeLabel} for autonomous defense</h1><p>AuroraXDR keeps the clean UI but adds different portfolio-grade capabilities: exposure management, SOAR automation, zero-trust drift, deception traps, compliance evidence, MITRE intel, and ML operations.</p></div>
+          <div className="mesh-panel"><div className="mesh-core"><Icon name="radar" size={34} /></div>{["ASM", "SOAR", "ZT", "DEC", "GRC", "MLOps"].map((node, index) => <span key={node} className={`mesh-node mesh-node-${index + 1}`}>{node}</span>)}</div>
+          <div className="command-stats"><div><span>New modules</span><strong>7</strong></div><div><span>Auto actions</span><strong>218</strong></div><div><span>Evidence packs</span><strong>31</strong></div></div>
+        </section>
+        {activePage === "overview" && <Overview />}
+        {activePage === "surface" && <AttackSurface />}
+        {activePage === "playbooks" && <Playbooks />}
+        {activePage === "trust" && <TrustCenter />}
+        {activePage === "deception" && <Deception />}
+        {activePage === "intel" && <Intel />}
+        {activePage === "evidence" && <Evidence />}
+        {activePage === "modelops" && <ModelOps />}
       </main>
     </div>
   );
